@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface CartItem {
   _id: string;
@@ -8,6 +9,7 @@ interface CartItem {
 }
 
 export default function CheckoutComponent({ cartItems }: { cartItems: CartItem[] }) {
+  const navigate = useNavigate();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,15 +60,17 @@ export default function CheckoutComponent({ cartItems }: { cartItems: CartItem[]
 
   const initializeRazorpay = (amount: number, razorpayOrderId: string) => {
     const options = {
-      key: "rzp_test_ShdyW56GSXO2mY", 
+      key: "rzp_test_T0Lp1pnrxjVfkT", 
       amount: amount * 100, 
       currency: "INR",
       name: "VRS Biomedical Solutions",
       description: "Secure Checkout",
       order_id: razorpayOrderId, 
       handler: function (response: any) {
+        // Updated: Redirect logic implemented here
         alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
         setIsProcessing(false);
+        navigate(`/payment-success?payment_id=${response.razorpay_payment_id}`);
       },
       prefill: {
         name: customerDetails.name,
